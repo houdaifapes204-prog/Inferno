@@ -15,8 +15,8 @@ class ModelCatalogTest {
     fun visibleRowsInRankedOrder() {
         assertEquals(
             listOf(
-                "qwen3.5-2b-q4_0", "minicpm-v-4.6-q4_0", "lfm2.5-vl-1.6b-q4_0", "gemma-4-e2b-q4_0", "lfm2.5-vl-3b-q4_0",
-                "qwen3.5-0.8b-q8_0", "qwen3-vl-2b-q4_0", "qwen3.5-4b-q4_0", "lfm2.5-vl-450m-q8_0",
+                "lfm2.5-vl-450m-q8_0", "qwen3.5-2b-q4_0", "minicpm-v-4.6-q4_0", "lfm2.5-vl-1.6b-q4_0", "gemma-4-e2b-q4_0",
+                "lfm2.5-vl-3b-q4_0", "qwen3.5-0.8b-q8_0", "qwen3-vl-2b-q4_0", "qwen3.5-4b-q4_0",
             ),
             ModelCatalog.visible.map { it.id },
         )
