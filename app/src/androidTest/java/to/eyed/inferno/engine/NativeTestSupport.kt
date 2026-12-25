@@ -5,6 +5,7 @@ import android.graphics.BitmapFactory
 import android.util.Log
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assume
+import to.eyed.inferno.data.GpuPref
 import java.io.File
 import java.security.MessageDigest
 
@@ -25,7 +26,7 @@ object NativeTestSupport {
     fun ensureBackend() {
         if (initialised) return
         val topo = LlamaNative.cpuTopology()
-        LlamaNative.backendInit(Log.INFO, topo[Cpu.BIG_MASK])
+        LlamaNative.backendInit(Log.INFO, topo[Cpu.BIG_MASK], GpuPref.AUTO.ordinal, File(context.cacheDir, "cl-cache").absolutePath)
         initialised = true
     }
 
