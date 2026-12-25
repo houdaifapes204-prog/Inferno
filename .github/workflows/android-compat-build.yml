@@ -4,9 +4,6 @@ on:
   push:
     branches:
       - fix/helio-g36-armv8a-compat
-  pull_request:
-    branches:
-      - main
   workflow_dispatch:
 
 concurrency:
