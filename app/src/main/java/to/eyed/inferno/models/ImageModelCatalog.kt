@@ -142,8 +142,8 @@ object ImageModelCatalog {
         decodeSecondsAtNative = 3.7f,
     )
 
-    /** Picker order: the quality pick first, matching the LLM catalog's "recommended first" convention. */
-    val models: List<ImageCatalogModel> = listOf(dreamShaper, sdxs)
+    /** Memory-friendlier SDXS first; DreamShaper remains available as the higher-detail option. */
+    val models: List<ImageCatalogModel> = listOf(sdxs, dreamShaper)
 
     fun byId(id: String): ImageCatalogModel? = models.firstOrNull { it.id == id }
 
