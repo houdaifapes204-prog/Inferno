@@ -39,7 +39,7 @@ object EngineTestFixtures {
         )
 
     fun cpu(availBytes: () -> Long, totalBytes: Long = 8 * GB) = CpuTopology(
-        CpuTopology.Probe(nCores = 8, nBig = 4, bigMask = 0xF0, hasDotprod = true, hasFp16 = true, hasI8mm = false, hasSve = false),
+        CpuTopology.Probe(nCores = 8, nBig = 4, bigMask = 0xF0, hasDotprod = true, hasFp16 = true, hasI8mm = false, hasSve = false, hasAsimd = true),
         socName = "test", totalRamBytes = totalBytes, availRam = availBytes,
     )
 }
