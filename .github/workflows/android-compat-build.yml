@@ -59,7 +59,7 @@ jobs:
           chmod +x ./gradlew
           ./gradlew --no-daemon --stacktrace --max-workers=2 \
             -Dorg.gradle.jvmargs="-Xmx3g -Dfile.encoding=UTF-8 -XX:+UseParallelGC" \
-            :app:testDebugUnitTest :app:assembleDebug
+            :app:testDebugUnitTest :app:compileDebugAndroidTestKotlin :app:assembleDebug
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
