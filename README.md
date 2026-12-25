@@ -82,10 +82,10 @@ download it.
 | Qwen3.5 4B | 3.3 GB | Apache-2.0 |
 | LFM2.5-VL 450M | 0.5 GB | LFM Open License v1.0 |
 
-| Image model | Size | Licence |
-|---|---|---|
-| DreamShaper 8 LCM | 1.8 GB | CreativeML OpenRAIL-M |
-| SDXS-512 | 0.7 GB | OpenRAIL++ |
+| Image model | Size | Licence | Best fit |
+|---|---|---|---|
+| SDXS-512 | 0.7 GB | OpenRAIL++ | Fast/light default on 6 GB-class phones; starts at 384 px |
+| DreamShaper 8 LCM | 1.8 GB | CreativeML OpenRAIL-M | Higher-detail option; allow more memory and generation time |
 
 The LFM Open License is free for personal use and for companies below Liquid AI's revenue threshold; read the
 model card before commercial use.
