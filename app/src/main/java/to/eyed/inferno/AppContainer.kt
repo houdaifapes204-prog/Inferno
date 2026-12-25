@@ -41,7 +41,7 @@ class AppContainer(app: Application) {
     val appScope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     val cpu = CpuTopology(app)
-    /** dotprod + fp16: the .so files are built with -march=armv8.2-a+dotprod+fp16 and would SIGILL without them. */
+    /** Both native engines target the ARMv8-A baseline; NEON/ASIMD is required, dotprod/fp16 are optional. */
     val isCpuSupported: Boolean = cpu.isSupported
 
     val prefs = AppPrefs(app)
@@ -94,7 +94,7 @@ class AppContainer(app: Application) {
     }
 
     companion object {
-        /** Fixed at load time by sd.cpp; 4 = the A78 cluster (8 with the A55s is slower). */
+        /** Fixed at load time by sd.cpp; four threads are a conservative CPU default for this mobile build. */
         const val IMAGE_THREADS = 4
     }
 }
