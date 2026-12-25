@@ -18,8 +18,8 @@ endif()
 set(BUILD_SHARED_LIBS      OFF CACHE BOOL "" FORCE)
 set(GGML_BACKEND_DL        OFF CACHE BOOL "" FORCE)
 set(GGML_NATIVE            OFF CACHE BOOL "" FORCE)
-set(GGML_CPU_ARM_ARCH      "armv8.2-a+dotprod+fp16" CACHE STRING "" FORCE)   # A78/A55: dotprod + fp16, no i8mm/SVE
-set(GGML_CPU_KLEIDIAI      ON  CACHE BOOL "" FORCE)
+set(GGML_CPU_ARM_ARCH      "armv8-a" CACHE STRING "" FORCE)   # Portable AArch64 baseline: Cortex-A53 and newer
+set(GGML_CPU_KLEIDIAI      OFF CACHE BOOL "" FORCE)   # Avoid compiling extension kernels that require dotprod/fp16
 set(GGML_CPU_REPACK        ON  CACHE BOOL "" FORCE)
 set(GGML_OPENMP            OFF CACHE BOOL "" FORCE)   # persistent ggml threadpools instead (inferno_engine.cpp)
 set(GGML_LLAMAFILE         OFF CACHE BOOL "" FORCE)
