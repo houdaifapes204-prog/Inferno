@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22.1)
-project(inferno LANGUAGES C CXX ASM)          # ASM: KleidiAI .S kernels
+project(inferno LANGUAGES C CXX ASM)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -61,7 +61,6 @@ if(INFERNO_LTO AND CMAKE_BUILD_TYPE MATCHES "^Rel")
     # Not yet exercised on this tree; drop the Gradle argument if the final link misbehaves.
     set(GGML_LTO ON CACHE BOOL "" FORCE)
 endif()
-# Offline KleidiAI (optional vendored copy): -DFETCHCONTENT_SOURCE_DIR_KLEIDIAI=<dir> -DFETCHCONTENT_FULLY_DISCONNECTED=ON
 
 add_subdirectory(${LLAMA_DIR} ${CMAKE_BINARY_DIR}/llama.cpp EXCLUDE_FROM_ALL)
 
