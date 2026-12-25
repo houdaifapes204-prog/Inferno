@@ -281,7 +281,7 @@ class ImageEngineAdapter(private val engine: ImageEngine) : ImageEngineApi {
         engine.load(spec, modelPath, taesdPath)
     override fun generate(req: ImageGenRequest): Flow<ImageGenEvent> = engine.generate(req)
     override suspend fun unload() = engine.unload()
-    override fun estimateBytes(spec: ImageModelSpec, modelBytes: Long): Long = engine.estimateBytes(spec, modelBytes)
+    override fun estimateBytes(spec: ImageModelSpec, modelBytes: Long, outputSize: Int): Long = engine.estimateBytes(spec, modelBytes, outputSize)
 }
 
 /**
