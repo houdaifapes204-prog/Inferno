@@ -34,7 +34,7 @@ object ModelCatalog {
             imageTokensMin = 0, imageTokensMax = 512, dynamicResolution = true, maxImageEdgePx = 1536, encoderPeakBytes = 700 * MB,
             estTgTps = "12-15",   // measured 2026-09-16: pp 86.6 / tg 14.8 (11.6 at sustained clocks)
             blurb = "Best all-round chat and vision for this phone; optional thinking mode.",
-            recommended = true, encodeMsAt448 = 5100,
+            recommended = false, encodeMsAt448 = 5100,
         ),
         CatalogModel(
             id = "minicpm-v-4.6-q4_0", displayName = "MiniCPM-V 4.6", family = ModelFamily.MINICPMV, tier = ModelTier.FASTEST,
@@ -138,7 +138,7 @@ object ModelCatalog {
         ),
         CatalogModel(
             id = "lfm2.5-vl-450m-q8_0", displayName = "LFM2.5-VL 450M", family = ModelFamily.LFM2VL, tier = ModelTier.FASTEST,
-            paramsB = 0.45f, license = LFM, contextMax = 32_768, defaultCtx = 32_768, kvBytesPerTokenF16 = 12_288,
+            paramsB = 0.45f, license = LFM, contextMax = 32_768, defaultCtx = 8_192, kvBytesPerTokenF16 = 12_288,
             text = ModelFileSpec("LFM2.5-VL-450M-Q8_0.gguf", url("LiquidAI/LFM2.5-VL-450M-GGUF", "LFM2.5-VL-450M-Q8_0.gguf"), 379_219_104,
                 "263aca93039e22140d55e046831c700c796affa8143d7638581c488a30c712bc", Quant.Q8_0),
             mmproj = ModelFileSpec("mmproj-LFM2.5-VL-450m-Q8_0.gguf", url("LiquidAI/LFM2.5-VL-450M-GGUF", "mmproj-LFM2.5-VL-450m-Q8_0.gguf"), 102_815_168,
@@ -147,6 +147,7 @@ object ModelCatalog {
             imageTokensMin = 64, imageTokensMax = 256, dynamicResolution = true, maxImageEdgePx = 512, encoderPeakBytes = 200 * MB,
             estTgTps = "35-45",
             blurb = "Ultra-light: captions and simple questions about a picture in under half a gigabyte.",
+            recommended = true,
         ),
     )
 
