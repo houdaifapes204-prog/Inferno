@@ -83,7 +83,7 @@ class ImageGenRepositoryTest {
             state.value = ImageEngineState.Idle
         }
 
-        override fun estimateBytes(spec: ImageModelSpec, modelBytes: Long): Long = 2_000_000_000L
+        override fun estimateBytes(spec: ImageModelSpec, modelBytes: Long, outputSize: Int): Long = 2_000_000_000L
     }
 
     private inner class FakeGate : JobGate {

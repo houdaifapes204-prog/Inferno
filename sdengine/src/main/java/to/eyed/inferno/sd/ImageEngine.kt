@@ -176,13 +176,16 @@ class ImageEngine(
      * Lightning q4_0 2.59 GB at ~3.0 GB, i.e. ~0.6 GB of TE/UNet/TAESD compute buffers at 512 px
      * that scale with the pixel count. Pass [modelBytes] (the GGUF size) when the file is on disk.
      */
-    fun estimateBytes(spec: ImageModelSpec, modelBytes: Long = -1): Long {
+    fun estimateBytes(spec: ImageModelSpec, modelBytes: Long = -1, outputSize: Int = spec.nativeSize): Long {
         val weights = when {
             modelBytes > 0 -> modelBytes
             spec.arch == ImageArch.SD15 -> 1_800_000_000L
             else -> 2_600_000_000L
         }
-        val px = spec.nativeSize.toLong() * spec.nativeSize
+        // Compute buffers scale with the requested output pixels, not the checkpoint's training resolution.
+        // The UI currently caps phone output at 512 px; clamp defensively for imported/future callers.
+        val side = outputSize.coerceIn(128, 1024).toLong()
+        val px = side * side
         val buffers = 600_000_000L * px / (512L * 512L)
         return weights + buffers
     }
@@ -265,7 +268,7 @@ class ImageEngine(
 
     private companion object {
         const val TAG = "ImageEngine"
-        const val LOW_MEMORY_BYTES = 500L * 1024 * 1024
+        const val LOW_MEMORY_BYTES = 640L * 1024 * 1024
 
         fun samplerCode(s: ImageSampler) = when (s) {
             ImageSampler.EULER -> SdNative.SAMPLER_EULER

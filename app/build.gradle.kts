@@ -26,11 +26,6 @@ val llamaTag = gitIn(llamaDir, "describe", "--tags", "--abbrev=0")
 val llamaCommit = gitIn(llamaDir, "rev-parse", "--short", "HEAD") ?: "930e2fa"
 val sdCommit = gitIn(sdDir, "rev-parse", "--short", "HEAD") ?: "59c23bc"
 
-// Offline builds: -Pinferno.kleidiaiSrc=<extracted KleidiAI v1.24.0 dir> points both native modules at a
-// vendored copy instead of letting ggml's FetchContent download the tarball. llama.cpp's ggml declares the
-// dependency as `kleidiai`; stable-diffusion.cpp's ggml fork declares it as `KleidiAI_Download` (see :sdengine).
-val kleidiaiSrc: String? = providers.gradleProperty("inferno.kleidiaiSrc").orNull
-
 android {
     namespace = "to.eyed.inferno"
     // Compose 1.13.0-alpha03 (from the alpha BOM) requires the 37.1 minor SDK revision (platforms;android-37.1).
@@ -61,8 +56,8 @@ android {
                     "-DCMAKE_BUILD_TYPE=RelWithDebInfo",
                     // ggml options for the CPU-only build (also pinned inside cpp/CMakeLists.txt; passing them
                     // here keeps the settings visible in the CMake cache and survives a CMakeLists rewrite).
-                    "-DGGML_CPU_ARM_ARCH=armv8.2-a+dotprod+fp16",
-                    "-DGGML_CPU_KLEIDIAI=ON",
+                    "-DGGML_CPU_ARM_ARCH=armv8-a",
+                    "-DGGML_CPU_KLEIDIAI=OFF",
                     "-DGGML_OPENMP=OFF",
                     "-DGGML_LLAMAFILE=OFF",
                     "-DGGML_BACKEND_DL=OFF",
@@ -75,12 +70,9 @@ android {
                     "-DLLAMA_BUILD_COMMON=OFF",
                     "-DBUILD_SHARED_LIBS=OFF",
                 )
-                kleidiaiSrc?.let {
-                    arguments += listOf("-DFETCHCONTENT_SOURCE_DIR_KLEIDIAI=$it", "-DFETCHCONTENT_FULLY_DISCONNECTED=ON")
-                }
-                // Cortex-A78/A55-class tuning: dotprod + fp16 arithmetic, no i8mm/SVE on the target SoC.
-                cFlags += listOf("-O3", "-march=armv8.2-a+dotprod+fp16", "-mtune=cortex-a78", "-fvisibility=hidden")
-                cppFlags += listOf("-O3", "-march=armv8.2-a+dotprod+fp16", "-mtune=cortex-a78", "-fvisibility=hidden", "-fvisibility-inlines-hidden")
+                // Portable Cortex-A53 baseline. Do not emit dotprod/FP16 instructions: Helio G36 uses Armv8-A Cortex-A53.
+                cFlags += listOf("-O3", "-march=armv8-a", "-mtune=cortex-a53", "-fvisibility=hidden")
+                cppFlags += listOf("-O3", "-march=armv8-a", "-mtune=cortex-a53", "-fvisibility=hidden", "-fvisibility-inlines-hidden")
             }
         }
 

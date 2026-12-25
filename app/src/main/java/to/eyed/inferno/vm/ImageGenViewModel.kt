@@ -34,13 +34,18 @@ class ImageGenViewModel(private val c: AppContainer, private val handle: SavedSt
     val prompt: StateFlow<String> = handle.getStateFlow(KEY_PROMPT, "")
     fun setPrompt(text: String) { handle[KEY_PROMPT] = text }
 
-    private val _modelId = MutableStateFlow(c.prefs.settings.value.selectedImageModelId ?: catalog.first().id)
+    // 6 GB-class phones start with the smaller distilled checkpoint and 384 px output; higher-memory devices
+    // retain the quality-first model and full 512 px preset. The user can still select either model/resolution.
+    private val lowMemoryDevice = c.cpu.totalRamBytes < (8L shl 30)
+    private val defaultModelId = if (lowMemoryDevice) ImageModelCatalog.sdxs.id else ImageModelCatalog.dreamShaper.id
+    private val defaultSize = if (lowMemoryDevice) ImageSizePreset.S384 else ImageSizePreset.S512
+    private val _modelId = MutableStateFlow(c.prefs.settings.value.selectedImageModelId ?: defaultModelId)
     val modelId: StateFlow<String> = _modelId.asStateFlow()
     fun selectModel(id: String) { _modelId.value = id; viewModelScope.launch { c.prefs.setSelectedImageModel(id) } }
 
-    val size: StateFlow<ImageSizePreset> = handle.getStateFlow(KEY_SIZE, ImageSizePreset.S512.name)
-        .map { runCatching { ImageSizePreset.valueOf(it) }.getOrDefault(ImageSizePreset.S512) }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, ImageSizePreset.S512)
+    val size: StateFlow<ImageSizePreset> = handle.getStateFlow(KEY_SIZE, defaultSize.name)
+        .map { runCatching { ImageSizePreset.valueOf(it) }.getOrDefault(defaultSize) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, defaultSize)
     fun setSize(s: ImageSizePreset) { handle[KEY_SIZE] = s.name }
 
     /** null = model default; the repository clamps to the catalog range. */
@@ -74,8 +79,9 @@ class ImageGenViewModel(private val c: AppContainer, private val handle: SavedSt
         viewModelScope.launch {
             c.prefs.loaded.first { it }
             val persisted = c.prefs.settings.value.selectedImageModelId?.takeIf { id -> catalog.any { it.id == id } }
-            // Nothing chosen yet: start on a model that is already on disk rather than on a 1.8 GB download.
-            _modelId.value = persisted ?: catalog.firstOrNull { c.imageGen.isDownloaded(it) }?.id ?: _modelId.value
+            // Preserve a saved selection. With no saved choice, prefer the device-appropriate default rather than
+            // silently selecting a larger checkpoint just because it happens to be present on disk.
+            _modelId.value = persisted ?: defaultModelId
         }
     }
 

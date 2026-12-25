@@ -2,6 +2,16 @@
 
 Reference device: Solana Seeker (Dimensity 7300, 8 GB). Lessons that cost real time:
 
+## ARMv8-A compatibility validation
+
+For the Cortex-A53 compatibility build, confirm on the target phone before claiming support:
+
+* Install the debug APK and verify the app passes the CPU gate with NEON/ASIMD present even when dotprod/fp16 are absent.
+* Download only SDXS-512 first; keep other large local models unloaded while testing image generation.
+* Start at 384 px, then test 512 px only if MemAvailable remains safely above the watchdog threshold.
+* Record peak memory, generation completion, thermal throttling, and whether the app is backgrounded during a run. A successful Gradle build is not a substitute for this device test.
+
+
 * **Thermal.** Back-to-back inference throttles the big cores from 2.5 GHz to 1.2 GHz within minutes and
   makes every number meaningless (a 7x slowdown was measured). Check
   `adb shell dumpsys thermalservice | grep 'Thermal Status'` and wait for `0` or `1` before benchmarking.

@@ -21,7 +21,7 @@ class CpuTopologyProbeTest {
     @Test fun seekerProbeMatchesNativeTopology() {
         val p = CpuTopology.parse(seekerCpuinfo, CpuTopology.parseCoreCount(seekerCpuinfo, "0-7\n"), seekerCapacity, seekerMaxFreq)
         assertEquals(8, p.nCores); assertEquals(4, p.nBig); assertEquals(0xF0, p.bigMask)
-        assertTrue(p.hasDotprod); assertTrue(p.hasFp16); assertFalse(p.hasI8mm); assertFalse(p.hasSve)
+        assertTrue(p.hasAsimd); assertTrue(p.hasDotprod); assertTrue(p.hasFp16); assertFalse(p.hasI8mm); assertFalse(p.hasSve)
     }
 
     @Test fun coreCountFallsBackToProcessorLines() {
@@ -77,9 +77,21 @@ class CpuTopologyProbeTest {
         assertTrue(q.hasI8mm); assertTrue(q.hasSve)
     }
 
+    @Test fun cortexA53Armv8ABaselineDoesNotRequireDotprodOrFp16() {
+        val baseline = buildString {
+            for (i in 0 until 8) append("processor\t: $i\nFeatures\t: fp asimd evtstrm aes pmull sha1 sha2 crc32\n\n")
+        }
+        val p = CpuTopology.parse(baseline, 8, List(8) { 1024L }, List(8) { 2_200_000L })
+        val cpu = CpuTopology(p, "Helio G36", 6L shl 30) { 3L shl 30 }
+        assertTrue(cpu.hasAsimd)
+        assertFalse(cpu.hasDotprod)
+        assertFalse(cpu.hasFp16)
+        assertTrue("ARMv8-A + NEON must be accepted", cpu.isSupported)
+    }
+
     @Test fun emptyCpuinfoYieldsNoFeatures() {
         val p = CpuTopology.parse("", 4, List(4) { null }, List(4) { null })
-        assertFalse(p.hasDotprod); assertFalse(p.hasFp16); assertEquals(0xF, p.bigMask)
+        assertFalse(p.hasAsimd); assertFalse(p.hasDotprod); assertFalse(p.hasFp16); assertEquals(0xF, p.bigMask)
     }
 
     @Test fun topologyWrapperExposesProbeAndRam() {

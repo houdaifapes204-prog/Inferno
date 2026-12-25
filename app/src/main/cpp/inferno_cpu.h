@@ -1,6 +1,6 @@
 #pragma once
-// Core topology and ISA feature detection. MUST NOT touch ggml: the Kotlin feature gate calls
-// cpuTopology() before any dotprod/fp16 code path is allowed to run.
+// Core topology and ISA feature detection. MUST NOT touch ggml: Kotlin probes this before JNI loads.
+// Armv8-A NEON/ASIMD is the required baseline; dotprod, fp16, i8mm and SVE are optional features.
 #include <cstdint>
 
 namespace inferno {

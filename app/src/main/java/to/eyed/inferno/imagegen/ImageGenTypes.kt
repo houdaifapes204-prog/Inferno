@@ -149,7 +149,7 @@ interface ImageEngineApi {
     suspend fun load(spec: ImageModelSpec, modelPath: String, taesdPath: String)
     fun generate(req: ImageGenRequest): Flow<ImageGenEvent>
     suspend fun unload()
-    fun estimateBytes(spec: ImageModelSpec, modelBytes: Long): Long
+    fun estimateBytes(spec: ImageModelSpec, modelBytes: Long, outputSize: Int = spec.nativeSize): Long
 }
 
 // ------------------------------------------------------------------------------------------------

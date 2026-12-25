@@ -28,7 +28,7 @@ import to.eyed.inferno.sd.ImageModelSpec
  * calls [unload] through the same coordinator pattern before it loads a text model.
  *
  * @param memoryBudgetBytes Device memory budget used by the 0.85 x refusal rule;
- *   the default never refuses (the engine's own 500 MB watchdog still protects the run).
+ *   the default never refuses (the engine's own 640 MB available-memory watchdog still protects the run).
  */
 class ImageGenRepository(
     private val engine: ImageEngineApi,
@@ -133,7 +133,7 @@ class ImageGenRepository(
         try {
             jobGate.withJob(JOB_TAG) {
                 coordinator.releaseForImageGen()
-                ensureLoaded(model, modelPath, taesdPath)
+                ensureLoaded(model, modelPath, taesdPath, params.size.px)
                 val req = ImageGenRequest(
                     prompt = params.prompt,
                     negativePrompt = "",            // hidden in the UI: cfg 1.0 makes sd.cpp ignore it
@@ -164,14 +164,16 @@ class ImageGenRepository(
         }
     }
 
-    private suspend fun ensureLoaded(model: ImageCatalogModel, modelPath: String, taesdPath: String) {
+    private suspend fun ensureLoaded(model: ImageCatalogModel, modelPath: String, taesdPath: String, outputSize: Int) {
+        // Recheck for every request, including when the same model is already resident: switching from 384 to
+        // 512 px increases compute buffers even though the checkpoint itself does not need reloading.
+        val need = engine.estimateBytes(model.spec, File(modelPath).length(), outputSize)
+        val budget = memoryBudgetBytes()
+        if (need > budget * MEMORY_FRACTION) throw ImageGenException(Msg.NOT_ENOUGH_MEMORY)
+
         val current = engine.state.value
         if (current is ImageEngineState.Ready && current.modelId == model.id) return
         if (current is ImageEngineState.Ready || current is ImageEngineState.Error) engine.unload()
-
-        val need = engine.estimateBytes(model.spec, File(modelPath).length())
-        val budget = memoryBudgetBytes()
-        if (need > budget * MEMORY_FRACTION) throw ImageGenException(Msg.NOT_ENOUGH_MEMORY)
 
         engine.load(model.spec, modelPath, taesdPath)
         val after = engine.state.value
@@ -281,7 +283,7 @@ class ImageEngineAdapter(private val engine: ImageEngine) : ImageEngineApi {
         engine.load(spec, modelPath, taesdPath)
     override fun generate(req: ImageGenRequest): Flow<ImageGenEvent> = engine.generate(req)
     override suspend fun unload() = engine.unload()
-    override fun estimateBytes(spec: ImageModelSpec, modelBytes: Long): Long = engine.estimateBytes(spec, modelBytes)
+    override fun estimateBytes(spec: ImageModelSpec, modelBytes: Long, outputSize: Int): Long = engine.estimateBytes(spec, modelBytes, outputSize)
 }
 
 /**

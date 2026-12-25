@@ -147,7 +147,7 @@ object S {
     const val downloadAndStart = "Download and start"
     const val chooseDifferentModel = "Choose a different model"
     const val importAGguf = "Import a GGUF"
-    const val unsupportedCpu = "This phone's CPU lacks the dotprod/fp16 instructions Inferno needs."
+    const val unsupportedCpu = "This phone does not report the ARM64 NEON/ASIMD baseline required by Inferno."
 
     // Bench
     const val loadModelFirst = "Load a model first"
@@ -358,7 +358,7 @@ object S {
     const val autoLoadsWhenDone = "Loads by itself when the download finishes."
     const val startingUp = "Getting ready…"
     const val detectedFeatures = "Detected"
-    const val unsupportedBody = "Inferno's engine is compiled for Armv8.2 with dotprod and fp16. This CPU does not report them, so the app cannot run here."
+    const val unsupportedBody = "The compatibility build uses standard Armv8-A instructions; dotprod and fp16 are optional. This device does not report the required NEON/ASIMD feature."
 
     // Bench
     const val benchIdle = "Run a benchmark to see numbers for this phone"

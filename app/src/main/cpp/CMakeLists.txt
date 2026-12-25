@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22.1)
-project(inferno LANGUAGES C CXX ASM)          # ASM: KleidiAI .S kernels
+project(inferno LANGUAGES C CXX ASM)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -18,8 +18,8 @@ endif()
 set(BUILD_SHARED_LIBS      OFF CACHE BOOL "" FORCE)
 set(GGML_BACKEND_DL        OFF CACHE BOOL "" FORCE)
 set(GGML_NATIVE            OFF CACHE BOOL "" FORCE)
-set(GGML_CPU_ARM_ARCH      "armv8.2-a+dotprod+fp16" CACHE STRING "" FORCE)   # A78/A55: dotprod + fp16, no i8mm/SVE
-set(GGML_CPU_KLEIDIAI      ON  CACHE BOOL "" FORCE)
+set(GGML_CPU_ARM_ARCH      "armv8-a" CACHE STRING "" FORCE)   # Portable AArch64 baseline: Cortex-A53 and newer
+set(GGML_CPU_KLEIDIAI      OFF CACHE BOOL "" FORCE)   # Avoid compiling extension kernels that require dotprod/fp16
 set(GGML_CPU_REPACK        ON  CACHE BOOL "" FORCE)
 set(GGML_OPENMP            OFF CACHE BOOL "" FORCE)   # persistent ggml threadpools instead (inferno_engine.cpp)
 set(GGML_LLAMAFILE         OFF CACHE BOOL "" FORCE)
@@ -61,7 +61,6 @@ if(INFERNO_LTO AND CMAKE_BUILD_TYPE MATCHES "^Rel")
     # Not yet exercised on this tree; drop the Gradle argument if the final link misbehaves.
     set(GGML_LTO ON CACHE BOOL "" FORCE)
 endif()
-# Offline KleidiAI (optional vendored copy): -DFETCHCONTENT_SOURCE_DIR_KLEIDIAI=<dir> -DFETCHCONTENT_FULLY_DISCONNECTED=ON
 
 add_subdirectory(${LLAMA_DIR} ${CMAKE_BINARY_DIR}/llama.cpp EXCLUDE_FROM_ALL)
 

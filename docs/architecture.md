@@ -14,7 +14,7 @@ InferenceEngine  ModelRepository ChatRepository  ImageGenRepository  AppPrefs (D
    │              │              │                │
    │              ├─ ModelFiles  └─ ChatDatabase  ├─ ImageEngine (sdengine module)
    │              └─ ModelDownloader (OkHttp)     └─ GeneratedImageStoreImpl
-   └─ LlamaNative (JNI) ─▶ libinferno.so = llama.cpp + mtmd + KleidiAI + ggml-opencl, static
+   └─ LlamaNative (JNI) ─▶ libinferno.so = llama.cpp + mtmd + generic ARMv8-A ggml + ggml-opencl, static
                             libinferno_sd.so = stable-diffusion.cpp with its own forked ggml
 ```
 
@@ -23,7 +23,7 @@ InferenceEngine  ModelRepository ChatRepository  ImageGenRepository  AppPrefs (D
 stable-diffusion.cpp vendors a forked ggml (FP8 types, int8 conv kernels) that cannot be linked with
 llama.cpp's ggml, so it lives in the `:sdengine` Gradle module and ships as a second shared object. Both are
 built by CMake from the pinned submodules under `third_party/`, for `arm64-v8a` only, with
-`-march=armv8.2-a+dotprod+fp16`, KleidiAI on, OpenMP off, and 16 KB page alignment.
+`-march=armv8-a`, KleidiAI off, OpenMP off, and 16 KB page alignment. NEON/ASIMD is the mandatory AArch64 baseline; dotprod and fp16 are optional and are not required by this build.
 
 ## Engine rules
 
@@ -40,7 +40,7 @@ built by CMake from the pinned submodules under `third_party/`, for `arm64-v8a` 
   LIGHT and MODERATE change nothing (Samsung reports MODERATE from 40 C skin, a phone that feels cool).
 * **Memory.** `ContextManager.plan()` estimates model + KV + compute + encoder bytes from a `no_alloc`
   load and refuses anything above 85 % of the budget; a watchdog polls `availMem` during load, encode and
-  prefill and cancels the job under 500 MB. This exists because a 5.6 GB image-encode once kernel-panicked
+  prefill and cancels the job under 640 MB. This exists because a 5.6 GB image-encode once kernel-panicked
   the test phone.
 * **Prefix reuse.** KV state checkpoints (ring of 3) make regenerate and edit cheap on the hybrid
   Qwen3.5 / LFM2.5 models; a sliding-window guard covers Gemma.
