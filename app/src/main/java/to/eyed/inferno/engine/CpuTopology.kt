@@ -19,7 +19,7 @@ import to.eyed.inferno.data.PerfPreset
 
 /**
  * Core layout + ISA features + RAM figures. Everything here is pure Kotlin (/proc, /sys, ActivityManager) so the
- * dotprod/fp16 gate can run BEFORE System.loadLibrary("inferno") (the .so is built with -march=armv8.2-a+dotprod+fp16).
+ * ARM64 NEON/ASIMD gate can run BEFORE System.loadLibrary("inferno"); the compatible native build targets the Armv8-A baseline.
  * The secondary constructor exists for JVM tests (no Context).
  */
 class CpuTopology(
@@ -36,7 +36,9 @@ class CpuTopology(
     val hasDotprod: Boolean get() = probe.hasDotprod
     val hasFp16: Boolean get() = probe.hasFp16
     val hasI8mm: Boolean get() = probe.hasI8mm
-    val isSupported: Boolean get() = hasDotprod && hasFp16
+    val hasAsimd: Boolean get() = probe.hasAsimd
+    /** Armv8-A NEON/ASIMD is the required baseline; dotprod and FP16 are optional accelerators. */
+    val isSupported: Boolean get() = hasAsimd
 
     /** ActivityManager.MemoryInfo.availMem, fresh each call (the memory watchdog polls it every 500 ms). */
     fun availRamBytes(): Long = availRam()
@@ -49,7 +51,7 @@ class CpuTopology(
     fun threadsFor(requested: Int, pinned: Boolean): Int = if (pinned && nBig in 1 until requested) nBig else requested
 
     data class Probe(val nCores: Int, val nBig: Int, val bigMask: Int, val hasDotprod: Boolean, val hasFp16: Boolean,
-                     val hasI8mm: Boolean, val hasSve: Boolean)
+                     val hasI8mm: Boolean, val hasSve: Boolean, val hasAsimd: Boolean = false)
 
     companion object {
         private const val SYS_CPU = "/sys/devices/system/cpu"
@@ -72,6 +74,7 @@ class CpuTopology(
                 nCores = nCores, nBig = Integer.bitCount(mask), bigMask = mask,
                 hasDotprod = "asimddp" in features, hasFp16 = "asimdhp" in features,
                 hasI8mm = "i8mm" in features, hasSve = "sve" in features,
+                hasAsimd = "asimd" in features,
             )
         }
 
@@ -86,7 +89,7 @@ class CpuTopology(
             return if (fromInfo != null) fromInfo + 1 else Runtime.getRuntime().availableProcessors()
         }
 
-        /** Union of the "Features" lines (heterogeneous clusters may list different sets; the ISA gate needs all cores). */
+        /** Intersection of the "Features" lines: a feature must exist on every core before it is considered usable. */
         fun parseFeatures(cpuinfo: String): Set<String> {
             val lines = cpuinfo.lineSequence().filter { it.startsWith("Features") }.map { it.substringAfter(':').trim() }.toList()
             if (lines.isEmpty()) return emptySet()
