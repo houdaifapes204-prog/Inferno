@@ -33,8 +33,8 @@ class ModelCatalogTest {
 
     @Test
     fun exactlyOneRecommended() {
-        assertEquals(listOf("qwen3.5-2b-q4_0"), ModelCatalog.models.filter { it.recommended }.map { it.id })
-        assertSame(ModelCatalog.byId("qwen3.5-2b-q4_0"), ModelCatalog.recommended)
+        assertEquals(listOf("lfm2.5-vl-450m-q8_0"), ModelCatalog.models.filter { it.recommended }.map { it.id })
+        assertSame(ModelCatalog.byId("lfm2.5-vl-450m-q8_0"), ModelCatalog.recommended)
         assertEquals(ModelCatalog.recommended, ModelCatalog.visible.first())
     }
 
