@@ -44,7 +44,7 @@ class ImageGenViewModel(private val c: AppContainer, private val handle: SavedSt
     fun selectModel(id: String) { _modelId.value = id; viewModelScope.launch { c.prefs.setSelectedImageModel(id) } }
 
     val size: StateFlow<ImageSizePreset> = handle.getStateFlow(KEY_SIZE, defaultSize.name)
-        .map { runCatching { ImageSizePreset.valueOf(it) }.getOrDefault(ImageSizePreset.S512) }
+        .map { runCatching { ImageSizePreset.valueOf(it) }.getOrDefault(defaultSize) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, defaultSize)
     fun setSize(s: ImageSizePreset) { handle[KEY_SIZE] = s.name }
 
