@@ -52,7 +52,7 @@ fun UnsupportedCpuScreen(cpu: CpuTopology?) {
                     CardDivider()
                     Fact("dotprod (optional)", yesNo(cpu.hasDotprod))
                     CardDivider()
-                    Fact("fp16", yesNo(cpu.hasFp16))
+                    Fact("fp16 (optional)", yesNo(cpu.hasFp16))
                     CardDivider()
                     Fact("i8mm", yesNo(cpu.hasI8mm))
                 }
