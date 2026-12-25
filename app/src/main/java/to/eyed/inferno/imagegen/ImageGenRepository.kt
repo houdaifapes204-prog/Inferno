@@ -28,7 +28,7 @@ import to.eyed.inferno.sd.ImageModelSpec
  * calls [unload] through the same coordinator pattern before it loads a text model.
  *
  * @param memoryBudgetBytes Device memory budget used by the 0.85 x refusal rule;
- *   the default never refuses (the engine's own 500 MB watchdog still protects the run).
+ *   the default never refuses (the engine's own 640 MB available-memory watchdog still protects the run).
  */
 class ImageGenRepository(
     private val engine: ImageEngineApi,
@@ -165,13 +165,15 @@ class ImageGenRepository(
     }
 
     private suspend fun ensureLoaded(model: ImageCatalogModel, modelPath: String, taesdPath: String, outputSize: Int) {
-        val current = engine.state.value
-        if (current is ImageEngineState.Ready && current.modelId == model.id) return
-        if (current is ImageEngineState.Ready || current is ImageEngineState.Error) engine.unload()
-
+        // Recheck for every request, including when the same model is already resident: switching from 384 to
+        // 512 px increases compute buffers even though the checkpoint itself does not need reloading.
         val need = engine.estimateBytes(model.spec, File(modelPath).length(), outputSize)
         val budget = memoryBudgetBytes()
         if (need > budget * MEMORY_FRACTION) throw ImageGenException(Msg.NOT_ENOUGH_MEMORY)
+
+        val current = engine.state.value
+        if (current is ImageEngineState.Ready && current.modelId == model.id) return
+        if (current is ImageEngineState.Ready || current is ImageEngineState.Error) engine.unload()
 
         engine.load(model.spec, modelPath, taesdPath)
         val after = engine.state.value
