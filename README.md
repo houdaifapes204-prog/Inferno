@@ -29,11 +29,13 @@ storage and are excluded from Android backups and device transfers.
 
 * Android 13 or newer, 64-bit ARM.
 * 6 GB of RAM minimum, 8 GB recommended.
-* A CPU with the `dotprod` and `fp16` extensions, which means most phones from 2020 onward. The app checks at
-  start-up.
+* A 64-bit ARM CPU with the Armv8-A NEON/ASIMD baseline. This compatibility build does not require optional
+  `dotprod` or `fp16` instructions; the app checks NEON/ASIMD at start-up.
 
-Tested on a Solana Seeker (MediaTek Dimensity 7300, 8 GB). Speeds there range from 9 tokens/s for the largest
-model to 30 tokens/s for the fastest; see [docs/performance.md](docs/performance.md).
+The upstream performance measurements were made on a Solana Seeker (MediaTek Dimensity 7300, 8 GB). The
+ARMv8-A compatibility changes are intended to support Cortex-A53-class phones, but this fork has not yet been
+built and device-tested on a Helio G36; do not treat the Seeker timings as predictions for other phones.
+See [docs/performance.md](docs/performance.md).
 
 ## Under the hood
 
@@ -43,7 +45,8 @@ Two native engines, compiled from pinned git submodules and statically linked in
 * [stable-diffusion.cpp](https://github.com/leejet/stable-diffusion.cpp) for image generation.
 
 On Qualcomm phones the language model runs on the Adreno GPU through ggml's OpenCL backend; everywhere else it
-runs on the CPU with Arm KleidiAI kernels, four threads pinned to the big cores, and flash attention (the GPU
+runs on the CPU with the portable Armv8-A/NEON path, four worker threads, and flash attention (KleidiAI
+extension kernels are disabled in this compatibility branch; the GPU
 path was measured many times slower on Mali GPUs; numbers in [docs/performance.md](docs/performance.md)). The
 choice is automatic and can be overridden in Settings > Performance > GPU. Vision encoding and image generation
 are CPU-only. The app
