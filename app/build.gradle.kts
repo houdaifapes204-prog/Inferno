@@ -61,8 +61,8 @@ android {
                     "-DCMAKE_BUILD_TYPE=RelWithDebInfo",
                     // ggml options for the CPU-only build (also pinned inside cpp/CMakeLists.txt; passing them
                     // here keeps the settings visible in the CMake cache and survives a CMakeLists rewrite).
-                    "-DGGML_CPU_ARM_ARCH=armv8.2-a+dotprod+fp16",
-                    "-DGGML_CPU_KLEIDIAI=ON",
+                    "-DGGML_CPU_ARM_ARCH=armv8-a",
+                    "-DGGML_CPU_KLEIDIAI=OFF",
                     "-DGGML_OPENMP=OFF",
                     "-DGGML_LLAMAFILE=OFF",
                     "-DGGML_BACKEND_DL=OFF",
@@ -78,9 +78,9 @@ android {
                 kleidiaiSrc?.let {
                     arguments += listOf("-DFETCHCONTENT_SOURCE_DIR_KLEIDIAI=$it", "-DFETCHCONTENT_FULLY_DISCONNECTED=ON")
                 }
-                // Cortex-A78/A55-class tuning: dotprod + fp16 arithmetic, no i8mm/SVE on the target SoC.
-                cFlags += listOf("-O3", "-march=armv8.2-a+dotprod+fp16", "-mtune=cortex-a78", "-fvisibility=hidden")
-                cppFlags += listOf("-O3", "-march=armv8.2-a+dotprod+fp16", "-mtune=cortex-a78", "-fvisibility=hidden", "-fvisibility-inlines-hidden")
+                // Portable Cortex-A53 baseline. Do not emit dotprod/FP16 instructions: Helio G36 uses Armv8-A Cortex-A53.
+                cFlags += listOf("-O3", "-march=armv8-a", "-mtune=cortex-a53", "-fvisibility=hidden")
+                cppFlags += listOf("-O3", "-march=armv8-a", "-mtune=cortex-a53", "-fvisibility=hidden", "-fvisibility-inlines-hidden")
             }
         }
 
