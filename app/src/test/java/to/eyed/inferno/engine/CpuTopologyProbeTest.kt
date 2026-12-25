@@ -79,7 +79,7 @@ class CpuTopologyProbeTest {
 
     @Test fun cortexA53Armv8ABaselineDoesNotRequireDotprodOrFp16() {
         val baseline = buildString {
-            for (i in 0 until 8) append("processor\\t: $i\\nFeatures\\t: fp asimd evtstrm aes pmull sha1 sha2 crc32\\n\\n")
+            for (i in 0 until 8) append("processor\t: $i\nFeatures\t: fp asimd evtstrm aes pmull sha1 sha2 crc32\n\n")
         }
         val p = CpuTopology.parse(baseline, 8, List(8) { 1024L }, List(8) { 2_200_000L })
         val cpu = CpuTopology(p, "Helio G36", 6L shl 30) { 3L shl 30 }
