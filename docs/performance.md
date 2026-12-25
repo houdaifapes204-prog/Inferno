@@ -3,6 +3,10 @@
 All numbers are from the reference device, a Solana Seeker (MediaTek Dimensity 7300: 4x Cortex-A78 + 4x
 Cortex-A55, Mali-G615 MC2, 8 GB RAM, Android 16), on a cool phone.
 
+> These are historical measurements from the reference-device build with dotprod/KleidiAI optimizations. The
+> ARMv8-A compatibility branch disables those optional kernels to support Cortex-A53-class CPUs. No benchmark
+> has been run on a Helio G36, so the table below must not be used as a performance estimate for that device.
+
 ## CPU on Mali, GPU on Adreno
 
 The GPU path on the Seeker was measured with the same llama.cpp commit built with the Vulkan backend:
