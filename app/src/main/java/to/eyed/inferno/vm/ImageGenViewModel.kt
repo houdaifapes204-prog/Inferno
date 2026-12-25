@@ -45,7 +45,7 @@ class ImageGenViewModel(private val c: AppContainer, private val handle: SavedSt
 
     val size: StateFlow<ImageSizePreset> = handle.getStateFlow(KEY_SIZE, defaultSize.name)
         .map { runCatching { ImageSizePreset.valueOf(it) }.getOrDefault(ImageSizePreset.S512) }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, ImageSizePreset.S512)
+        .stateIn(viewModelScope, SharingStarted.Eagerly, defaultSize)
     fun setSize(s: ImageSizePreset) { handle[KEY_SIZE] = s.name }
 
     /** null = model default; the repository clamps to the catalog range. */
