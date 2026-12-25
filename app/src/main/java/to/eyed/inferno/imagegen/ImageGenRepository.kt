@@ -133,7 +133,7 @@ class ImageGenRepository(
         try {
             jobGate.withJob(JOB_TAG) {
                 coordinator.releaseForImageGen()
-                ensureLoaded(model, modelPath, taesdPath)
+                ensureLoaded(model, modelPath, taesdPath, params.size.px)
                 val req = ImageGenRequest(
                     prompt = params.prompt,
                     negativePrompt = "",            // hidden in the UI: cfg 1.0 makes sd.cpp ignore it
@@ -164,12 +164,12 @@ class ImageGenRepository(
         }
     }
 
-    private suspend fun ensureLoaded(model: ImageCatalogModel, modelPath: String, taesdPath: String) {
+    private suspend fun ensureLoaded(model: ImageCatalogModel, modelPath: String, taesdPath: String, outputSize: Int) {
         val current = engine.state.value
         if (current is ImageEngineState.Ready && current.modelId == model.id) return
         if (current is ImageEngineState.Ready || current is ImageEngineState.Error) engine.unload()
 
-        val need = engine.estimateBytes(model.spec, File(modelPath).length())
+        val need = engine.estimateBytes(model.spec, File(modelPath).length(), outputSize)
         val budget = memoryBudgetBytes()
         if (need > budget * MEMORY_FRACTION) throw ImageGenException(Msg.NOT_ENOUGH_MEMORY)
 
