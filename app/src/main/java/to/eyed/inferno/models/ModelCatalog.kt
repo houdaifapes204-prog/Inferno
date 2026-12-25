@@ -154,7 +154,7 @@ object ModelCatalog {
     /** Rows gated out of every list. Empty since MiniCPM-V 4.6 passed the vision acceptance test with the Q8_0 projector at 448 px. */
     private val hidden: Set<String> = emptySet()
 
-    val visible: List<CatalogModel> = models.filter { it.tier != ModelTier.LEGACY && it.id !in hidden }
+    val visible: List<CatalogModel> = models.filter { it.tier != ModelTier.LEGACY && it.id !in hidden }.sortedByDescending { it.recommended }
     private val byId: Map<String, CatalogModel> = models.associateBy { it.id }
     fun byId(id: String): CatalogModel? = byId[id]
     val recommended: CatalogModel = models.first { it.recommended }
